@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>AI Learning Feed</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+ background:#f5f7fb;
+ color:#1f2937;
+}
+header{
+ display:flex;
+ gap:12px;
+ align-items:center;
+ padding:16px 24px;
+ background:#fff;
+ box-shadow:0 4px 20px rgba(0,0,0,.06);
+}
+header input{
+ flex:1;
+ padding:12px 18px;
+ border-radius:999px;
+ border:1px solid #e5e7eb;
+ font-size:15px;
+}
+header button{
+ padding:10px 16px;
+ border-radius:999px;
+ border:none;
+ background:#eef2ff;
+ cursor:pointer;
+}
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:24px;
+}
+h2{margin-bottom:16px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+ gap:20px;
+}
+.card{
+ background:#fff;
+ border-radius:20px;
+ overflow:hidden;
+ box-shadow:0 10px 28px rgba(0,0,0,.08);
+ cursor:pointer;
+ transition:.2s;
+}
+.card:hover{transform:translateY(-4px)}
+.card img{
+ width:100%;
+ height:140px;
+ object-fit:cover;
+}
+.card .content{padding:14px}
+.badge{
+ display:inline-block;
+ background:#e0f2fe;
+ color:#0369a1;
+ font-size:12px;
+ padding:4px 10px;
+ border-radius:999px;
+ margin-bottom:6px;
+}
+.panel{
+ margin-top:24px;
+ background:#fff;
+ border-radius:22px;
+ padding:22px;
+ box-shadow:0 12px 30px rgba(0,0,0,.1);
+}
+.hidden{display:none}
+input,textarea,select{
+ width:100%;
+ padding:10px;
+ margin-top:8px;
+ border-radius:12px;
+ border:1px solid #e5e7eb;
+}
+button.action{
+ width:100%;
+ margin-top:10px;
+ padding:12px;
+ border:none;
+ border-radius:14px;
+ background:#6366f1;
+ color:#fff;
+ font-weight:600;
+ cursor:pointer;
+ transition:0.2s;
+}
+button.action:disabled{
+ background:#a5a6f6;
+ cursor:wait;
+}
+.flash{
+ width:180px;height:180px;
+ background:#eef2ff;
+ border-radius:18px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ font-weight:600;
+ cursor:pointer;
+}
+.progress{
+ background:#e5e7eb;
+ border-radius:999px;
+ overflow:hidden;
+ margin-top:8px;
+}
+.progress div{
+ height:10px;
+ background:#6366f1;
+ width:0%;
+}
+.done{text-decoration:line-through;opacity:.6}
+
+/* AI Output Box */
+#aiResult{
+ margin-top:15px;
+ padding:15px;
+ background:#f0fdf4;
+ border:1px solid #bbf7d0;
+ border-radius:12px;
+ color:#166534;
+ display:none;
+ white-space:pre-wrap;
+ line-height:1.6;
+}
+.loading-text{
+ font-size:.9em;
+ color:#6366f1;
+ margin-top:5px;
+ display:none;
+}
+#calendar div{
+ padding:10px;
+ border-radius:12px;
+ background:#eef2ff;
+ cursor:pointer;
+ font-size:14px;
+}
+
+#calendar div.today{
+ background:#6366f1;
+ color:white;
+ font-weight:600;
+}
+
+#calendar div.has-plan{
+ border:2px solid #22c55e;
+}
+
+#planList li{
+ padding:8px;
+ border-bottom:1px dashed #ddd;
+ cursor:pointer;
+}
+#planList li.done{
+ text-decoration:line-through;
+ opacity:.6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <button>☰ Tùy chọn</button>
+ <input placeholder="Tìm kiếm nội dung học tập...">
+ <button>🔍</button>
+</header>
+
+<main>
+
+<h2>🤖Smart Learning System📚</h2>
+
+<div class="grid">
+
+ <div class="card" onclick="openPanel('gameFlash')">
+  <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b">
+  <div class="content">
+  <span class="badge">Game</span>
+  <h4>Game từ Flashcard</h4>
+  <p>Học mà chơi 🎮</p>
+ </div>
+</div>
+
+  <div class="card" onclick="openPanel('game')">
+   <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c">
+   <div class="content">
+   <span class="badge">Game</span>
+   <h4>Mini Game học tập</h4>
+  <p>Từ vựng – Công thức</p>
+ </div>
+</div>
+
+ <div class="card" onclick="openPanel('library')">
+  <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f">
+  <div class="content">
+   <span class="badge">Học tập</span>
+   <h4>Kho tài liệu</h4>
+   <p>Đề thi – PDF – Word</p>
+ </div>
+</div>
+
+ <div class="card" onclick="openPanel('ai')">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9XZ-FRPygIZaCna7F2E71yf4MGBkyXkVj3g&s">
+  <div class="content">
+   <span class="badge">Nổi bật</span>
+   <h4>AI Summary</h4>
+   <p>Tóm tắt tiếng Việt (trình duyệt)</p>
+  </div>
+ </div>
+
+ <div class="card" onclick="openPanel('flash')">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj89jH1jeiqqxOLrw2-QC--WUKKNtMHlpzyQ&s">
+  <div class="content">
+   <span class="badge">Mới</span>
+   <h4>Flashcard PRO</h4>
+   <p>Lật thẻ – ghi nhớ</p>
+  </div>
+ </div>
+
+ <div class="card" onclick="openPanel('note')">
+  <img src="https://images.unsplash.com/photo-1501504905252-473c47e087f8">
+  <div class="content">
+   <h4>Smart Note</h4>
+   <p>Ghi chép thông minh</p>
+  </div>
+ </div>
+
+ <div class="card" onclick="openPanel('time')">
+  <img src="https://images.unsplash.com/photo-1513258496099-48168024aec0">
+  <div class="content">
+   <h4>Quản lý thời gian</h4>
+   <p>To-do + Pomodoro</p>
+  </div>
+ </div>
+</div>
+
+<!-- ========================= -->
+<!-- AI SUMMARIZER PANEL       -->
+<!-- ========================= -->
+<div id="ai" class="panel hidden">
+ <h3>🤖 Tóm tắt văn bản tiếng Việt</h3>
+ <p style="font-size:0.9em;color:#666;">
+  Pipeline trong trình duyệt:
+  <b>NLLB (vi ➜ en)</b> → <b>T5-small (tóm tắt tiếng Anh)</b> → <b>NLLB (en ➜ vi)</b>.<br>
+  <i>Lần đầu tải mô hình sẽ hơi lâu (vài chục MB).</i>
+ </p>
+
+ <textarea id="aiInput" rows="6"
+  placeholder="Nhập / dán văn bản tiếng Việt cần tóm tắt..."></textarea>
+
+ <div id="aiStatus" class="loading-text">🔄 Đang tải mô hình...</div>
+
+ <button id="btnSum" class="action" onclick="runSummary()">🚀 Tạo bản tóm tắt tiếng Việt</button>
+
+ <div id="aiResult"></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flash" class="panel hidden">
+<button class="action" onclick="startFlashGame()">🎮 Chơi game với Flashcard</button>
+ <h3>🃏 Flashcard PRO</h3>
+ <input id="fFront" placeholder="Từ + từ loại">
+ <textarea id="fBack" placeholder="Nghĩa + ví dụ"></textarea> //vy
+ <button class="action" onclick="addFlash()">Thêm Flashcard</button>
+ <div class="grid" id="flashList"></div>
+</div>
+
+<!-- GAME FLASHCARD -->
+<div id="gameFlash" class="panel hidden">
+ <h3>🎮 Game từ Flashcard</h3>
+
+ <button class="action" onclick="flashMatch()">🌸 Ghép cặp</button>
+ <button class="action" onclick="flashQuiz()">🎯 Trắc nghiệm</button>
+
+ <div id="flashGameBox" style="margin-top:16px"></div>
+</div>
+<div id="game" class="panel hidden">
+ <h3>🎮 Game học tập dễ thương</h3>
+
+ <input id="gameWord" placeholder="Từ vựng / Công thức">
+ <input id="gameMean" placeholder="Nghĩa / Kết quả">
+
+ <button class="action" onclick="addGameItem()">➕ Thêm vào game</button>
+
+ <hr>
+
+ <button class="action" onclick="startMatch()">🌸 Ghép cặp</button>
+ <button class="action" onclick="startSpeed()">🎈 Phản xạ nhanh</button>
+
+ <div id="gameBox" style="margin-top:16px"></div>
+</div>
+
+<!-- SMART NOTE -->
+<div id="note" class="panel hidden">
+ <h3>📝 Smart Note</h3>
+ <input id="nt" placeholder="Tiêu đề">
+ <textarea id="nc" rows="4" placeholder="Nội dung ghi chú"></textarea>
+ <button class="action" onclick="saveNote()">Lưu ghi chú</button>
+ <ul id="noteList"></ul>//vy
+</div>
+
+<!-- TIME / TODO -->
+<div id="time" class="panel hidden">
+ <h3>⏱ Quản lý thời gian</h3>
+ <select id="day">
+  <option value="Hôm nay">Hôm nay</option>
+  <option value="Ngày mai">Ngày mai</option>
+ </select>
+ <input id="task" placeholder="Việc cần làm">
+ <button class="action" onclick="addTask()">Thêm việc</button>
+ <ul id="tasks"></ul>
+ <hr>
+<h3>📅 Planner theo ngày</h3>
+
+<input type="date" id="planDate">
+
+<input id="planTask" placeholder="Việc cần làm trong ngày">
+<button class="action" onclick="addPlan()">➕ Thêm việc cho ngày</button>
+
+<ul id="planList"></ul>
+
+<hr>
+<h3>🗓 Lịch tháng</h3>
+<div id="calendar" style="
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:8px;
+ text-align:center;
+"></div>
+
+ <hr>
+ <h4>Pomodoro</h4>
+ <div id="clock">25:00</div>
+ <button class="action" onclick="startPomodoro()">Start</button>
+ <button class="action" onclick="resetPomodoro()">Reset</button>
+ <hr>
+<h4>🌱 Vườn cây học tập</h4>
+<div id="garden" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+<div id="studyStats" style="margin-top:12px;font-size:14px;">
+ 🔥 Chuỗi ngày học: <b><span id="streak">0</span> ngày</b><br>
+ 🏆 Huy hiệu: <span id="badges">Chưa có</span>
+</div>
+<hr>
+<h4>🎮 Đổi cây lấy skin</h4>
+
+<select id="skinSelect">
+ <option value="🌳">🌳 Mặc định</option>
+ <option value="🎄">🎄 Cây thông (5 cây)</option>
+ <option value="🌸">🌸 Hoa đào (10 cây)</option>
+ <option value="🌵">🌵 Xương rồng (20 cây)</option>
+</select>
+
+<button class="action" onclick="applySkin()">Áp dụng</button>
+
+<div class="panel">
+ <b>⚡ Level <span id="lv">1</span> – XP <span id="xp">0</span></b>
+ <div class="progress"><div id="bar"></div></div>
+</div>
+<div class="panel">
+ <h4>📊 Biểu đồ học 7 ngày (Pomodoro)</h4>
+ <canvas id="weekChart" width="260" height="140"></canvas>
+</div>
+ 
+</main>
+
+<!-- DOCUMENT LIBRARY -->
+<div id="library" class="panel hidden">
+ <h3>📚 Kho tài liệu học tập</h3>
+
+ <input id="docTitle" placeholder="Tên tài liệu (VD: Đề thi B1 Reading)">
+ <input id="docLink" placeholder="Link tải (Google Drive / PDF / Word)">
+ <textarea id="docDesc" rows="2" placeholder="Mô tả ngắn (kỹ năng, thời gian, dạng đề...)"></textarea>
+
+ <button class="action" onclick="addDoc()">➕ Thêm tài liệu</button>
+
+ <hr>
+ <ul id="docList"></ul>
+</div>
+
+
+<!-- ============================================== -->
+<!--   AI SUMMARIZER SCRIPT - VN ➜ EN ➜ VN         -->
+<!-- ============================================== -->
+<script type="module">
+import { pipeline } from "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+
+// Pipelines (lazy init)
+let translator = null;   // Xenova/nllb-200-distilled-600M
+let summarizer = null;   // Xenova/t5-small
+
+async function getTranslator() {
+  if (!translator) {
+    translator = await pipeline(
+      "translation",
+      "Xenova/nllb-200-distilled-600M"
+    );
+  }
+  return translator;
+}
+
+async function getSummarizer() {
+  if (!summarizer) {
+    summarizer = await pipeline(
+      'summarization', 'Xenova/distilbart-cnn-6-6'
+    );
+  }
+  return summarizer;
+}
+
+// Hậu xử lý: bỏ câu trùng lặp
+function dedupeSentences(text) {
+  if (!text) return "";
+  const sentences = text
+    .split(/(?<=[\.!?])\s+/)
+    .map(s => s.trim())
+    .filter(s => s.length > 0);
+
+  const seen = new Set();
+  const uniq = [];
+  for (const s of sentences) {
+    const key = s.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniq.push(s);
+    }
+  }
+  return uniq.join(" ");
+}
+
+window.runSummary = async function () {
+  const input = document.getElementById("aiInput").value;
+  const result = document.getElementById("aiResult");
+  const status = document.getElementById("aiStatus");
+  const btn = document.getElementById("btnSum");
+
+  if (!input.trim()) {
+    alert("Vui lòng nhập văn bản tiếng Việt!");
+    return;
+  }
+
+  btn.disabled = true;
+  result.style.display = "none";
+  status.style.display = "block";
+  status.innerText = "🔄 Đang tải mô hình (lần đầu có thể hơi lâu)...";
+
+  try {
+    const t = await getTranslator();
+    const s = await getSummarizer();
+
+    // 1) VI ➜ EN
+    status.innerText = "🌐 Đang dịch tiếng Việt ➜ tiếng Anh...";
+    const vi2en = await t(input, {
+      src_lang: "vie_Latn",
+      tgt_lang: "eng_Latn",
+    });
+
+    console.log("VI ➜ EN raw:", vi2en);
+    const enText =
+      (Array.isArray(vi2en) ? vi2en[0] : vi2en)?.translation_text ??
+      (Array.isArray(vi2en) ? vi2en[0] : vi2en)?.generated_text ??
+      "";
+
+    if (!enText) {
+      result.innerText = "⚠️ Không dịch được sang tiếng Anh để tóm tắt.";
+      result.style.display = "block";
+      return;
+    }
+
+    // 2) Tóm tắt tiếng Anh (chống lặp)
+    status.innerText = "✨ Đang tóm tắt (tiếng Anh)...";
+    const sumOut = await s(enText, { //vy
+      max_new_tokens: 80,
+      min_new_tokens: 10,
+      no_repeat_ngram_size: 3,
+      repetition_penalty: 1.2,
+      num_beams: 4,
+      do_sample: false
+    });
+
+    console.log("EN summary raw:", sumOut);
+    const enSummary =
+      (Array.isArray(sumOut) ? sumOut[0] : sumOut)?.summary_text ??
+      (Array.isArray(sumOut) ? sumOut[0] : sumOut)?.generated_text ??
+      "";
+
+    if (!enSummary) {
+      result.innerText = "⚠️ Không tạo được bản tóm tắt tiếng Anh.";
+      result.style.display = "block";
+      return;
+    }
+
+    // 3) EN summary ➜ VI
+    status.innerText = "🌱 Đang dịch tóm tắt sang tiếng Việt...";
+    const en2vi = await t(enSummary, {
+      src_lang: "eng_Latn",
+      tgt_lang: "vie_Latn",
+    });
+
+    console.log("EN ➜ VI summary raw:", en2vi);
+    const rawViSummary =
+      (Array.isArray(en2vi) ? en2vi[0] : en2vi)?.translation_text ??
+      (Array.isArray(en2vi) ? en2vi[0] : en2vi)?.generated_text ??
+      ""; //Vy
+
+    const viSummary = dedupeSentences(rawViSummary);
+
+    result.innerText =
+      viSummary || "⚠️ Không dịch được bản tóm tắt sang tiếng Việt.";
+    result.style.display = "block";
+
+    if (typeof window.gain === "function") {
+      window.gain(20);
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("Lỗi: " + err.message);
+  } finally {
+    status.style.display = "none";
+    btn.disabled = false;
+  }
+};
+</script>
+
+<!-- ============================================== -->
+<!--   STANDARD LOGIC: PANELS, XP, FLASH, NOTES,... -->
+<!-- ============================================== -->
+<script>
+/* PANEL SWITCHING */
+window.openPanel = function(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+/* XP SYSTEM */
+let xp=+localStorage.xp||0, lv=+localStorage.lv||1;
+const xpSpan=document.getElementById('xp');
+const lvSpan=document.getElementById('lv');
+const bar=document.getElementById('bar');
+window.gain = function(v){
+ xp+=v;
+ if(xp>=100){xp=0;lv++}
+ localStorage.xp=xp;localStorage.lv=lv;
+ renderXP();
+}
+function renderXP(){
+ xpSpan.innerText=xp;
+ lvSpan.innerText=lv;
+ bar.style.width=xp+"%";
+}
+renderXP();
+//pltv
+
+/* FLASHCARDS */
+const fFront=document.getElementById('fFront');
+const fBack=document.getElementById('fBack');
+const flashList = document.getElementById('flashList');
+if(!flashList){
+  console.error("❌ Không tìm thấy #flashList – kiểm tra HTML");
+}
+
+let cards=JSON.parse(localStorage.cards||"[]");
+
+window.addFlash=function(){
+ if(!fFront.value||!fBack.value) return;
+ cards.push({f:fFront.value,b:fBack.value});
+ localStorage.cards=JSON.stringify(cards);
+ fFront.value=fBack.value="";
+ renderFlash();
+ window.gain(5);
+}
+
+function deleteFlash(i){
+ if(!confirm("Xóa flashcard này?")) return;
+ cards.splice(i,1);
+ localStorage.cards=JSON.stringify(cards);
+ renderFlash();
+}
+//tường vy
+function renderFlash(){
+ flashList.innerHTML="";
+ cards.forEach((c,i)=>{
+  let wrap=document.createElement("div");
+  wrap.style.position="relative";
+
+  let d=document.createElement("div");
+  d.className="flash";
+  d.innerText=c.f;
+  d.onclick=()=>{d.innerText=d.innerText==c.f?c.b:c.f;}
+
+  let del=document.createElement("span");
+  del.innerText="❌";
+  del.style.position="absolute";
+  del.style.top="6px";
+  del.style.right="10px";
+  del.style.cursor="pointer";
+  del.onclick=(e)=>{e.stopPropagation();deleteFlash(i);}
+
+  wrap.appendChild(d);
+  wrap.appendChild(del);
+  flashList.appendChild(wrap);
+ });
+}
+renderFlash();
+
+/* NOTES */
+const nt=document.getElementById('nt');
+const nc=document.getElementById('nc');
+const ntTag=document.getElementById('ntTag');
+const noteList=document.getElementById('noteList');
+
+let notes=JSON.parse(localStorage.notes||"[]");
+
+window.saveNote=function(){
+ if(!nt.value) return;
+ notes.push({
+  t:nt.value,
+  c:nc.value,
+  tag:ntTag.value,
+  time:new Date().toLocaleString()
+ });
+ localStorage.notes=JSON.stringify(notes);
+ nt.value=nc.value=ntTag.value="";
+ renderNotes();
+ window.gain(15);
+}
+
+function deleteNote(i){
+ if(!confirm("Xóa ghi chú này?")) return;
+ notes.splice(i,1);
+ localStorage.notes=JSON.stringify(notes);
+ renderNotes();
+}
+//vy
+function renderNotes(){
+ noteList.innerHTML="";
+ notes.forEach((n,i)=>{
+  let li=document.createElement("li");
+  li.innerHTML=`
+   <b>${n.t}</b>
+   <div style="font-size:12px;color:#6366f1">🏷 ${n.tag||"Không tag"}</div>
+   <small>🕒 ${n.time}</small><br>
+   <span style="cursor:pointer;color:#2563eb" onclick="alert('${n.c.replace(/'/g,"\\'")}')">📖 Xem</span>
+   |
+   <span style="cursor:pointer;color:red" onclick="deleteNote(${i})">🗑 Xóa</span>
+  `;
+  noteList.appendChild(li);
+ });
+}
+renderNotes();
+
+/* TODO LIST */
+const day=document.getElementById('day');
+const task=document.getElementById('task');
+const tasks=document.getElementById('tasks');
+let todos=JSON.parse(localStorage.todos||"[]");
+window.addTask=function(){
+ if(!task.value) return;
+ todos.push({d:day.value,t:task.value,done:false});
+ localStorage.todos=JSON.stringify(todos);
+ task.value="";
+ renderTodo();window.gain(10);
+}
+function renderTodo(){
+ tasks.innerHTML="";
+ todos.forEach(t=>{
+  let li=document.createElement("li");
+  li.innerText=`[${t.d}] ${t.t}`;
+  li.onclick=()=>{t.done=!t.done;localStorage.todos=JSON.stringify(todos);renderTodo();}
+  if(t.done) li.classList.add("done");
+  tasks.appendChild(li);
+ });
+}
+renderTodo();
+
+/* POMODORO */
+let time=1500,timer;
+const clock=document.getElementById('clock');
+window.startPomodoro=function(){
+ if(timer) return;
+ timer=setInterval(()=>{
+  if(time<=0){
+ clearInterval(timer);
+ timer=null;
+ window.gain(20);
+ plantTree(); // 🌱 trồng cây + streak + huy hiệu
+ return;
+  }
+  time--;
+  updateClock();
+ },1000);
+}
+window.resetPomodoro=function(){
+ clearInterval(timer);timer=null;
+ time=1500;updateClock();
+}
+function updateClock(){
+ let m=Math.floor(time/60),s=time%60;
+ clock.innerText=`${m}:${s<10?"0"+s:s}`;
+}
+updateClock();
+
+/* =======================
+   DOCUMENT LIBRARY LOGIC
+   ======================= */
+const docTitle = document.getElementById('docTitle');
+const docLink  = document.getElementById('docLink');
+const docDesc  = document.getElementById('docDesc');
+const docList  = document.getElementById('docList');
+
+let docs = JSON.parse(localStorage.docs || "[]");
+function deleteDoc(i){
+ if(!confirm("Xóa tài liệu này?")) return;
+ docs.splice(i,1);
+ localStorage.docs = JSON.stringify(docs);
+ renderDocs();
+}
+//tvy
+window.addDoc = function(){
+ if(!docTitle.value || !docLink.value){
+  alert("Vui lòng nhập tên và link tài liệu!");
+  return;
+ }
+ docs.push({
+  title: docTitle.value,
+  link: docLink.value,
+  desc: docDesc.value,
+  time: new Date().toLocaleString()
+ });
+ localStorage.docs = JSON.stringify(docs);
+ docTitle.value = docLink.value = docDesc.value = "";
+ renderDocs();
+ window.gain(20);
+}
+
+function renderDocs(){
+ docList.innerHTML = "";
+ docs.forEach(d=>{
+  let li = document.createElement("li");
+  li.innerHTML = `
+   <b>${d.title}</b><br>
+   <small>${d.desc || ""}</small><br>
+   <a href="${d.link}" target="_blank">⬇️ Mở / Tải tài liệu</a>
+   <br><small>🕒 ${d.time}</small>
+   <hr>
+  `;
+  docList.appendChild(li);
+ });
+}
+renderDocs();
+  
+/* ==========================
+   STUDY TREE ADVANCED SYSTEM
+   ========================== */
+const garden = document.getElementById("garden");
+const streakEl = document.getElementById("streak");
+const badgesEl = document.getElementById("badges");
+
+let trees = JSON.parse(localStorage.trees || "[]");
+let streakData = JSON.parse(localStorage.streak || '{"count":0,"last":""}');
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+/* 🌱 Trồng cây khi xong Pomodoro */
+function plantTree(){
+ const t = today();
+ trees.push({ date: t });
+ localStorage.trees = JSON.stringify(trees);
+ updateStreak(t);
+ renderGarden();
+ renderBadges();
+}
+
+/* 🔥 Chuỗi ngày học */
+function updateStreak(t){
+ if(streakData.last === t) return;
+
+ const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+ if(streakData.last === yesterday){
+  streakData.count++;
+ }else{
+  streakData.count = 1;
+ }
+ streakData.last = t;
+ localStorage.streak = JSON.stringify(streakData);
+ streakEl.innerText = streakData.count;
+}
+//pltv
+/* 🌳 Hiển thị vườn cây */
+function renderGarden(){
+ garden.innerHTML = "";
+ const map = {};
+ trees.forEach(t => map[t.date] = (map[t.date] || 0) + 1);
+
+ Object.entries(map).forEach(([d,c])=>{
+  const box = document.createElement("div");
+  box.style.fontSize = "28px";
+  box.title = `${d} – ${c} Pomodoro`;
+
+  let tree = "🌱";
+  if(c >= 3) tree = "🌿";
+  if(c >= 5) tree = "🌳";
+
+  box.innerHTML = tree + `<div style="font-size:10px;text-align:center">${d}</div>`;
+  garden.appendChild(box);
+ });
+}
+
+/* 🏆 Huy hiệu */
+function renderBadges(){
+ const total = trees.length;
+ let badges = [];
+ if(total >= 5) badges.push("🥉 5 cây");
+ if(total >= 10) badges.push("🥈 10 cây");
+ if(total >= 50) badges.push("🥇 50 cây");
+ badgesEl.innerText = badges.length ? badges.join(" | ") : "Chưa có"
+}
+
+/* INIT */
+streakEl.innerText = streakData.count;
+renderGarden();
+renderBadges();
+ 
+/* =======================
+   WEEKLY POMODORO CHART
+   ======================= */
+const chart = document.getElementById("weekChart");
+if(chart){
+ const ctx = chart.getContext("2d");
+
+ function renderWeeklyChart(){
+  const days = [];
+  const counts = [];
+
+  for(let i=6;i>=0;i--){
+   const date = new Date(Date.now()-i*86400000);
+   const label = date.toISOString().slice(5,10);
+   const full = date.toISOString().slice(0,10);
+
+   days.push(label);
+   counts.push(
+    (JSON.parse(localStorage.trees||"[]"))
+     .filter(t=>t.date===full).length
+   );
+  }
+
+  ctx.clearRect(0,0,chart.width,chart.height);
+  const max = Math.max(...counts,1);
+
+  counts.forEach((c,i)=>{
+   const h = (c/max)*80;
+   ctx.fillStyle = "#6366f1";
+   ctx.fillRect(15+i*35,120-h,20,h);
+   ctx.fillStyle = "#000";
+   ctx.fillText(days[i],10+i*35,135);
+   ctx.fillText(c,18+i*35,110-h);
+  });
+ }
+
+ renderWeeklyChart();
+}
+/* =======================
+   TREE SKIN SYSTEM
+   ======================= */
+let currentSkin = localStorage.skin || "🌳";
+
+function applySkin(){
+ const s = document.getElementById("skinSelect").value;
+ const total = trees.length;
+
+ if(s==="🎄" && total<5) return alert("Cần 5 cây 🌳");
+ if(s==="🌸" && total<10) return alert("Cần 10 cây 🌳");
+ if(s==="🌵" && total<20) return alert("Cần 20 cây 🌳");
+
+ currentSkin = s;
+ localStorage.skin = s;
+ renderGarden();
+}
+
+const oldRenderGarden = renderGarden;
+renderGarden = function(){
+ garden.innerHTML = "";
+ const map = {};
+ trees.forEach(t => map[t.date] = (map[t.date] || 0) + 1);
+
+ Object.entries(map).forEach(([d,c])=>{
+  const box = document.createElement("div");
+  box.style.fontSize = "28px";
+  box.title = `${d} – ${c} Pomodoro`;
+
+  let stage = currentSkin;
+  if(c>=3) stage = currentSkin;
+  if(c>=5) stage = currentSkin;
+
+  box.innerHTML = stage + `<div style="font-size:10px">${d}</div>`;
+  garden.appendChild(box);
+ });
+};
+renderGarden();
+
+/* ========= GAME DATA ========= */
+let gameItems = JSON.parse(localStorage.gameItems || "[]");
+
+const gw = document.getElementById("gameWord");
+const gm = document.getElementById("gameMean");
+const gameBox = document.getElementById("gameBox");
+
+window.addGameItem = function(){
+ if(!gw.value || !gm.value) return alert("Nhập đủ nội dung!");
+ gameItems.push({w:gw.value,m:gm.value});
+ localStorage.gameItems = JSON.stringify(gameItems);
+ gw.value = gm.value = "";
+ gain(5);
+ alert("✅ Đã thêm vào game!");
+}
+//vy
+/* ========= GAME 1: GHÉP CẶP ========= */
+window.startMatch = function(){
+ if(gameItems.length < 2) return alert("Cần ít nhất 2 mục!");
+ const cards = [];
+
+ gameItems.slice(0,6).forEach(i=>{
+  cards.push({t:i.w,p:i.m});
+  cards.push({t:i.m,p:i.w});
+ });
+
+ cards.sort(()=>Math.random()-0.5);
+ let open=[],lock=false;
+
+ gameBox.innerHTML = `
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+   ${cards.map((c,i)=>`
+    <div class="flash" data-i="${i}">${c.t}</div>
+   `).join("")}
+  </div>
+ `;
+
+ document.querySelectorAll(".flash").forEach(el=>{
+  el.onclick=()=>{
+   if(lock||el.classList.contains("done"))return;
+   el.style.background="#c7d2fe";
+   open.push(el);
+
+   if(open.length===2){
+    lock=true;
+    setTimeout(()=>{
+     const a=cards[open[0].dataset.i];
+     const b=cards[open[1].dataset.i];
+     if(a.p===b.t){
+      open.forEach(x=>x.classList.add("done"));
+      gain(10);
+     }else{
+      open.forEach(x=>x.style.background="#eef2ff");
+     }
+     open=[];lock=false;
+    },600);
+   }
+  }
+ });
+}
+
+/* ========= GAME 2: PHẢN XẠ ========= */
+window.startSpeed = function(){
+ const q = gameItems[Math.floor(Math.random()*gameItems.length)];
+ const opts = [...gameItems].sort(()=>0.5-Math.random()).slice(0,3);
+ if(!opts.includes(q)) opts[0]=q;
+
+ gameBox.innerHTML = `
+  <h4>${q.w}</h4>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   ${opts.map(o=>`
+    <div class="flash" onclick="checkSpeed('${o.m}','${q.m}')">
+     ${o.m}
+    </div>
+   `).join("")}
+  </div>
+ `;
+}
+
+window.checkSpeed = function(a,b){
+ if(a===b){
+  gain(10);
+  alert("🎉 Đúng!");
+ }else alert("❌ Sai rồi!");
+ startSpeed();
+}
+
+/* =========================
+   GAME TỪ FLASHCARD
+   ========================= */
+window.startFlashGame = function(){
+ if(cards.length < 2){
+  alert("Cần ít nhất 2 flashcard để chơi!");
+  return;
+ }
+
+ const pick = cards.sort(()=>0.5-Math.random()).slice(0,4);
+ const question = pick[Math.floor(Math.random()*pick.length)];
+
+ const answers = pick
+  .map(c=>c.b)
+  .sort(()=>0.5-Math.random());
+
+ flashList.innerHTML = `
+  <h4 style="margin-bottom:10px">📘 ${question.f}</h4>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+   ${answers.map(a=>`
+    <div class="flash" onclick="checkFlashAnswer('${a}','${question.b}')">
+     ${a}
+    </div>
+   `).join("")}
+  </div>
+ `;
+}
+
+window.checkFlashAnswer = function(chosen, correct){
+ if(chosen === correct){
+  gain(10);
+  alert("🎉 Chính xác!");
+ }else{
+  alert("❌ Sai rồi!\nĐáp án: "+correct);
+ }
+ startFlashGame();
+}
+
+/* =========================
+   DAILY PLANNER + CALENDAR
+   ========================= */
+
+const planDate = document.getElementById("planDate");
+const planTask = document.getElementById("planTask");
+const planList = document.getElementById("planList");
+const calendar = document.getElementById("calendar");
+
+let plans = JSON.parse(localStorage.plans || "{}");
+
+function todayStr(){
+ return new Date().toISOString().slice(0,10);
+}
+//v
+planDate.value = todayStr();
+
+/* ➕ Thêm việc cho ngày */
+window.addPlan = function(){
+ if(!planTask.value) return;
+
+ const d = planDate.value;
+ plans[d] = plans[d] || [];
+ plans[d].push({ text: planTask.value, done:false });
+
+ localStorage.plans = JSON.stringify(plans);
+ planTask.value = "";
+ renderPlan(d);
+ renderCalendar();
+ gain(5);
+}
+
+/* 📋 Hiển thị việc theo ngày */
+function renderPlan(d){
+ planList.innerHTML = "";
+
+ (plans[d] || []).forEach((p,i)=>{
+  const li = document.createElement("li");
+  li.innerText = p.text;
+  if(p.done) li.classList.add("done");
+
+  li.onclick = ()=>{
+   p.done = !p.done;
+   localStorage.plans = JSON.stringify(plans);
+   renderPlan(d);
+  };
+
+  planList.appendChild(li);
+ });
+}
+
+/* 🗓 Lịch tháng */
+function renderCalendar(){
+ calendar.innerHTML = "";
+
+ const now = new Date();
+ const y = now.getFullYear();
+ const m = now.getMonth();
+
+ const days = new Date(y, m+1, 0).getDate();
+ const today = todayStr();
+
+ for(let d=1; d<=days; d++){
+  const dateStr = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+
+  const cell = document.createElement("div");
+  cell.innerText = d;
+
+  if(dateStr === today) cell.classList.add("today");
+  if(plans[dateStr]) cell.classList.add("has-plan");
+
+  cell.onclick = ()=>{
+   planDate.value = dateStr;
+   renderPlan(dateStr);
+  };
+
+  calendar.appendChild(cell);
+ }
+}
+
+/* INIT */
+renderPlan(planDate.value);
+renderCalendar();
+
+</script>
+
+</body>
+</html>
